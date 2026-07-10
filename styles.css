@@ -1,6 +1,3 @@
-/* Google Fonts - Inter */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
-
 /* ========================================
    CSS Variables & Reset
 ======================================== */
@@ -203,6 +200,12 @@ ul {
   transition: var(--transition);
 }
 
+.hamburger:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 /* ========================================
    Hero Section
 ======================================== */
@@ -230,7 +233,7 @@ ul {
   border-radius: 50%;
   filter: blur(80px);
   opacity: 0.4;
-  animation: float 8s ease-in-out infinite;
+  animation: float-orb 8s ease-in-out infinite;
 }
 
 .hero::before {
@@ -259,7 +262,7 @@ ul {
   animation-delay: -4s;
 }
 
-@keyframes float {
+@keyframes float-orb {
   0%,
   100% {
     transform: translate(0, 0) scale(1);
@@ -1117,7 +1120,7 @@ section {
   border: 1px solid var(--border-color);
   border-radius: 10px;
   color: var(--text-primary);
-  font-family: "Poppins", sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 1rem;
   transition: var(--transition);
   outline: none;
@@ -1158,6 +1161,31 @@ section {
   background: var(--bg-card);
   padding: 0 8px;
   color: var(--accent-color);
+}
+
+/* Form Error States */
+.form-group.error input,
+.form-group.error textarea {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.form-group.error input:focus,
+.form-group.error textarea:focus {
+  border-color: #ef4444;
+}
+
+.form-group.error label {
+  color: #ef4444 !important;
+}
+
+.error-message {
+  display: block;
+  color: #ef4444;
+  font-size: 0.8rem;
+  margin-top: 8px;
+  padding-left: 5px;
+  animation: fadeInUp 0.3s ease;
 }
 
 .contact-form .btn {
@@ -1831,7 +1859,7 @@ section {
   filter: brightness(1.1) drop-shadow(0 0 10px rgba(6, 182, 212, 0.5));
 }
 
-@keyframes float {
+@keyframes float-subtle {
   0%,
   100% {
     transform: translateY(0);
@@ -1853,12 +1881,12 @@ section {
 
 .certification-card:hover .certification-icon {
   animation:
-    float 2s ease-in-out infinite,
+    float-subtle 2s ease-in-out infinite,
     pulse-glow 2s ease-in-out infinite;
 }
 
 .certification-card:hover .certification-icon i {
-  animation: float 2s ease-in-out infinite;
+  animation: float-subtle 2s ease-in-out infinite;
 }
 
 .certification-card h3 {
@@ -1947,10 +1975,10 @@ section {
 
 .certification-credential:hover i {
   transform: scale(1.2);
-  animation: bounce 0.5s ease;
+  animation: bounce-scale 0.5s ease;
 }
 
-@keyframes bounce {
+@keyframes bounce-scale {
   0%,
   100% {
     transform: scale(1.2);

@@ -1,20 +1,6 @@
+# Ignore local backend folder in frontend repo
+contact-api/
+
 # OS files
 .DS_Store
 Thumbs.db
-
-# Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Logs
-*.log
-
-# Temporary files
-*.tmp
-*.temp
-
-# System files
-Desktop.ini

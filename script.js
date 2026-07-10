@@ -1,4 +1,24 @@
 // ========================================
+// Backend API URL — change this when deploying to production
+// Example: "https://your-backend.onrender.com"
+// ========================================
+const API_BASE_URL = "https://portfolio-backend-6ixs.onrender.com";
+
+// ========================================
+// Utility: Throttle function for scroll performance
+// ========================================
+function throttle(func, limit) {
+  let inThrottle;
+  return function (...args) {
+    if (!inThrottle) {
+      func.apply(this, args);
+      inThrottle = true;
+      setTimeout(() => (inThrottle = false), limit);
+    }
+  };
+}
+
+// ========================================
 // Navigation
 // ========================================
 const hamburger = document.querySelector(".hamburger");
@@ -9,6 +29,16 @@ const navLinks = document.querySelectorAll(".nav-link");
 hamburger.addEventListener("click", () => {
   hamburger.classList.toggle("active");
   navMenu.classList.toggle("active");
+  const isExpanded = hamburger.classList.contains("active");
+  hamburger.setAttribute("aria-expanded", isExpanded);
+});
+
+// Keyboard accessibility for hamburger
+hamburger.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    hamburger.click();
+  }
 });
 
 // Close menu when clicking a link
@@ -20,41 +50,47 @@ navLinks.forEach((link) => {
 });
 
 // Active link on scroll
-window.addEventListener("scroll", () => {
-  let current = "";
-  const sections = document.querySelectorAll("section[id]");
+window.addEventListener(
+  "scroll",
+  throttle(() => {
+    let current = "";
+    const sections = document.querySelectorAll("section[id]");
 
-  sections.forEach((section) => {
-    const sectionTop = section.offsetTop - 100;
-    const sectionHeight = section.clientHeight;
+    sections.forEach((section) => {
+      const sectionTop = section.offsetTop - 100;
+      const sectionHeight = section.clientHeight;
 
-    if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-      current = section.getAttribute("id");
-    }
-  });
+      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+        current = section.getAttribute("id");
+      }
+    });
 
-  navLinks.forEach((link) => {
-    link.classList.remove("active");
-    if (link.getAttribute("href") === `#${current}`) {
-      link.classList.add("active");
-    }
-  });
-});
+    navLinks.forEach((link) => {
+      link.classList.remove("active");
+      if (link.getAttribute("href") === `#${current}`) {
+        link.classList.add("active");
+      }
+    });
+  }, 100),
+);
 
 // ========================================
 // Navbar background on scroll
 // ========================================
 const navbar = document.querySelector(".navbar");
 
-window.addEventListener("scroll", () => {
-  if (window.scrollY > 50) {
-    navbar.style.background = "rgba(15, 23, 42, 0.98)";
-    navbar.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.3)";
-  } else {
-    navbar.style.background = "rgba(15, 23, 42, 0.95)";
-    navbar.style.boxShadow = "none";
-  }
-});
+window.addEventListener(
+  "scroll",
+  throttle(() => {
+    if (window.scrollY > 50) {
+      navbar.style.background = "rgba(15, 23, 42, 0.98)";
+      navbar.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.3)";
+    } else {
+      navbar.style.background = "rgba(15, 23, 42, 0.95)";
+      navbar.style.boxShadow = "none";
+    }
+  }, 100),
+);
 
 // ========================================
 // Scroll animations
@@ -137,36 +173,116 @@ function animateCounter(element, target) {
 // ========================================
 const contactForm = document.getElementById("contactForm");
 
+// Form field validation
+function validateField(input) {
+  const formGroup = input.closest(".form-group");
+  let errorMsg = formGroup.querySelector(".error-message");
+  const fieldName = input.name.charAt(0).toUpperCase() + input.name.slice(1);
+
+  if (!input.value.trim()) {
+    formGroup.classList.add("error");
+    if (!errorMsg) {
+      errorMsg = document.createElement("span");
+      errorMsg.className = "error-message";
+      formGroup.appendChild(errorMsg);
+    }
+    errorMsg.textContent = `${fieldName} is required`;
+    return false;
+  }
+
+  if (
+    input.type === "email" &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)
+  ) {
+    formGroup.classList.add("error");
+    if (!errorMsg) {
+      errorMsg = document.createElement("span");
+      errorMsg.className = "error-message";
+      formGroup.appendChild(errorMsg);
+    }
+    errorMsg.textContent = "Please enter a valid email address";
+    return false;
+  }
+
+  formGroup.classList.remove("error");
+  if (errorMsg) errorMsg.remove();
+  return true;
+}
+
+// Live validation on blur and input
+contactForm.querySelectorAll("input, textarea").forEach((input) => {
+  input.addEventListener("blur", () => validateField(input));
+  input.addEventListener("input", () => {
+    if (input.closest(".form-group").classList.contains("error")) {
+      validateField(input);
+    }
+  });
+});
+
 contactForm.addEventListener("submit", (e) => {
   e.preventDefault();
+
+  // Validate all fields
+  const inputs = contactForm.querySelectorAll("input, textarea");
+  let isValid = true;
+  inputs.forEach((input) => {
+    if (!validateField(input)) isValid = false;
+  });
+
+  if (!isValid) return;
 
   // Get form data
   const formData = new FormData(contactForm);
   const data = Object.fromEntries(formData);
 
-  // Show success message (you can customize this)
   const btn = contactForm.querySelector("button");
   const originalText = btn.innerHTML;
 
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
   btn.disabled = true;
 
-  // Simulate sending (replace with actual form submission)
-  setTimeout(() => {
-    btn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
-    btn.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
+  // Send form data to Spring Boot backend
+  fetch(`${API_BASE_URL}/api/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  })
+    .then((response) => response.json().then((body) => ({ ok: response.ok, body })))
+    .then(({ ok, body }) => {
+      if (ok) {
+        btn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
+        btn.style.background =
+          "linear-gradient(135deg, #10b981 0%, #059669 100%)";
 
-    // Reset form
-    setTimeout(() => {
-      contactForm.reset();
-      btn.innerHTML = originalText;
-      btn.style.background = "";
-      btn.disabled = false;
-    }, 2000);
-  }, 1500);
+        setTimeout(() => {
+          contactForm.reset();
+          btn.innerHTML = originalText;
+          btn.style.background = "";
+          btn.disabled = false;
+        }, 2000);
+      } else {
+        btn.innerHTML = '<i class="fas fa-times"></i> Failed to Send';
+        btn.style.background =
+          "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)";
 
-  // Log form data (for demo)
-  console.log("Form submitted:", data);
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.style.background = "";
+          btn.disabled = false;
+        }, 2000);
+      }
+    })
+    .catch(() => {
+      btn.innerHTML = '<i class="fas fa-times"></i> Server Offline';
+      btn.style.background =
+        "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)";
+
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.style.background = "";
+        btn.disabled = false;
+      }, 2000);
+    });
 });
 
 // ========================================
@@ -241,7 +357,7 @@ document.querySelectorAll(".skill-item").forEach((item) => {
 // Console greeting
 // ========================================
 console.log(
-  "%c👋 Welcome to Likkhil's Portfolio!",
+  "%c👋 Welcome to Likhil's Portfolio!",
   "font-size: 20px; font-weight: bold; color: #6366f1;",
 );
 console.log(
@@ -289,7 +405,7 @@ if (backToTopBtn) {
   });
 }
 
-window.addEventListener("scroll", handleBackToTopVisibility);
+window.addEventListener("scroll", throttle(handleBackToTopVisibility, 100));
 
 // Initial check
 handleBackToTopVisibility();
