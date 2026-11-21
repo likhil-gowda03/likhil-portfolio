@@ -247,7 +247,9 @@ contactForm.addEventListener("submit", (e) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   })
-    .then((response) => response.json().then((body) => ({ ok: response.ok, body })))
+    .then((response) =>
+      response.json().then((body) => ({ ok: response.ok, body })),
+    )
     .then(({ ok, body }) => {
       if (ok) {
         btn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
